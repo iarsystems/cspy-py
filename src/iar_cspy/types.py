@@ -72,6 +72,27 @@ class LogSeverity(IntEnum):
     SUPER = 6
 
 
+class LogCategory:
+    """The ids of the logs (:attr:`LogEntry.category`), for :class:`~iar_cspy.Logs` calls.
+
+    Plain strings, so they compare equal to the ids the IDE sends. All but
+    ``DEBUGGER`` are the IDE's own; any other id the IDE adds is stored too.
+    """
+
+    BUILD = "Log_Build"
+    DEBUG = "Log_Debug"
+    TOOL_OUTPUT = "Log_Tool_Output"
+    FIND_IN_FILES = "Log_Find_in_Files"
+    FIND_ALL_REFERENCES = "Log_Find_All_Ref"
+    FIND_ALL_DECLARATIONS = "Log_Find_All_Decl"
+    AMBIGUOUS_DEFINITIONS = "Log_Sel_Ambig_Def"
+    SOURCE_BROWSE = "Log_SourceBrowse"
+    CMAKE_CMSIS = "Log_CMake_CMSIS"
+    CMSIS_PACK_AGENT = "Log_CMSISPack_Agent"
+    #: The debugger's own log, filled by this client (``iar_cspy.logs.DEBUGGER_LOG``).
+    DEBUGGER = "CSpy_Debug"
+
+
 class CodeBreakpointMode(str, Enum):
     """The kind of code breakpoint to set; each maps to a driver's breakpoint category.
 

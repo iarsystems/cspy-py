@@ -195,23 +195,35 @@ full IAR installation provides; see [ide-services.md](ide-services.md).
 `client.logs` holds what the IDE logged since the client started listening,
 with severities and source positions. Each log is a category with the IDE's
 id: `Log_Build`, `Log_Debug`, `Log_Tool_Output`, `Log_Find_in_Files`, ...
+`cspy.LogCategory` has constants for them (`LogCategory.BUILD`, ...).
 
 ```python
+from iar_cspy import LogCategory
+
 mark = client.logs.mark()
 client.project.build()
-for entry in client.logs.problems("Log_Build", after=mark):   # warnings and errors, with their detail lines
+for entry in client.logs.problems(LogCategory.BUILD, after=mark):   # warnings and errors, with their detail lines
     print(f"{entry.path}:{entry.line}: {entry.severity.name}: {entry.text}")
 
-print(client.logs.text("Log_Build", session="current"))       # the last build, as the Build window shows it
+print(client.logs.text(LogCategory.BUILD, session="current"))       # the last build, as the Build window shows it
 ```
 
-Long logs are read in pages. Page bounds are `seq` positions, not offsets,
+Without filters or a `limit`, you get everything stored (the newest 5000
+entries of each category):
+
+```python
+all_entries = client.logs.entries()                  # every category, oldest first
+build_log = client.logs.entries(LogCategory.BUILD)   # one category
+```
+
+Long logs, or reads that must stay small (an AI agent's context, say), go
+in pages. Page bounds are `seq` positions, not offsets,
 so they stay valid while the log grows and old entries are dropped:
 
 ```python
-page = client.logs.page("Log_Debug", match="flash", limit=50)  # the newest 50 matching
+page = client.logs.page(LogCategory.DEBUG, match="flash", limit=50)  # the newest 50 matching
 while page.before:                                             # older matching entries remain
-    page = client.logs.page("Log_Debug", match="flash", before=page.first_seq, limit=50)
+    page = client.logs.page(LogCategory.DEBUG, match="flash", before=page.first_seq, limit=50)
 ```
 
 Past entries are not replayed by the IDE, so the client starts listening as
@@ -222,7 +234,7 @@ while remote control is on, and a managed backend loads one into its
 IarServiceLauncher when the installation ships it. CSpyServer2 alone has none.
 
 The debugger's own log is there too, as category `CSpy_Debug`
-(`iar_cspy.logs.DEBUGGER_LOG`): the log events CSpyServer2 posts to this
+(`LogCategory.DEBUGGER`): the log events CSpyServer2 posts to this
 client, so it fills whenever this client receives the debug events, a managed
 backend included, where the IDE's `Log_Debug` does not exist. Each
 `debugger.configure()` starts a new session of it. With an IDE running the

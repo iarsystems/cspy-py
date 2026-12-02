@@ -7,8 +7,8 @@ the IDE logs to the ``LogService`` registered in the service registry under
 it can be read back at any time: :meth:`Logs.entries`, :meth:`Logs.text`,
 :meth:`Logs.problems`.
 
-Categories are the IDE's log ids: ``Log_Build``, ``Log_Debug``,
-``Log_Tool_Output``, ``Log_Find_in_Files``, ``Log_CMake_CMSIS``, ...
+Categories are the IDE's log ids, named by :class:`~iar_cspy.LogCategory`:
+``Log_Build``, ``Log_Debug``, ``Log_Tool_Output``, ``Log_Find_in_Files``, ...
 
 The forwarder delivers entries from the moment a service registers; nothing
 logged before that is replayed. So the service is registered as early as
@@ -39,7 +39,7 @@ from ._process import is_reachable
 from .errors import CSpyError
 from .events import _field
 from .ide_services import LOG_FORWARDER, resolve_manifest
-from .types import LogCategorySummary, LogEntry, LogPage, LogSeverity, LogSummary
+from .types import LogCategory, LogCategorySummary, LogEntry, LogPage, LogSeverity, LogSummary
 
 if TYPE_CHECKING:
     from .client import Client
@@ -70,7 +70,7 @@ PROBLEM_SEVERITIES = frozenset({LogSeverity.WARNING, LogSeverity.ERROR})
 #: forwarder fills, it has entries whenever this client receives the debug
 #: events, a managed backend included. Each :meth:`Debugger.configure` starts
 #: a new session of it.
-DEBUGGER_LOG = "CSpy_Debug"
+DEBUGGER_LOG = LogCategory.DEBUGGER
 
 #: ``cspy.DkLoggingCategoryConstant`` -> the severity the IDE logs it with.
 DEBUGGER_LOG_SEVERITIES = {
@@ -221,8 +221,10 @@ class Logs:
 
         mark = client.logs.mark()
         client.project.build(...)
-        for entry in client.logs.problems("Log_Build", after=mark):
+        for entry in client.logs.problems(LogCategory.BUILD, after=mark):
             print(entry.path, entry.line, entry.text)
+
+    ``client.logs.entries()`` is everything stored, of every category.
 
     ``session="current"`` narrows a category to what was logged since the
     IDE last restarted that log (a new build clears the Build window, say).

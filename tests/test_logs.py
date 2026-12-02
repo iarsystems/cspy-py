@@ -11,7 +11,7 @@ from thriftpy2.rpc import make_client
 
 import re
 
-from iar_cspy import Config, LogEntry, LogPage, LogSeverity
+from iar_cspy import Config, LogCategory, LogEntry, LogPage, LogSeverity
 from iar_cspy.logs import DEBUGGER_LOG, LOG_FORWARDER_KEY, LOGSERVICE_ID, PROBLEM_SEVERITIES
 from iar_cspy.testing import fake_client, log_entry
 
@@ -68,6 +68,15 @@ def test_entries_of_all_categories_come_in_arrival_order(fake):
     assert texts(client.logs.entries()) == ["b1", "d1", "b2"]
     assert texts(client.logs.entries("Log_Build")) == ["b1", "b2"]
     assert client.logs.entries("Log_Find_in_Files") == []
+
+
+def test_category_constants_are_the_ids_the_ide_sends(fake):
+    client, _ = fake
+    post(client, text="built", category="Log_Build")
+    post(client, text="loaded", category="Log_Debug")
+    assert texts(client.logs.entries(LogCategory.BUILD)) == ["built"]
+    assert client.logs.entries()[1].category == LogCategory.DEBUG
+    assert LogCategory.DEBUGGER == DEBUGGER_LOG
 
 
 def test_after_a_mark(fake):
