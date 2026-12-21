@@ -16,7 +16,8 @@ is built on.
 pip install "iar-cspy @ git+https://github.com/iarsystems/cspy-py"
 ```
 
-Add `@<branch, tag or commit>` after the repository URL to pin a version, and
+Add `@<branch, tag or commit>` after the repository URL to pin a version (for
+example `@v0.2.0`; the package version is derived from the git tags), and
 `[test]` after `iar-cspy` for pytest. From a clone of this repository, use
 `pip install .`.
 

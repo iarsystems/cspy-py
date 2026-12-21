@@ -1,0 +1,65 @@
+name: Release
+
+# Push a tag such as v0.2.0 to publish a GitHub Release with the wheel, the
+# sdist and a CycloneDX SBOM. The package version comes from the tag
+# (setuptools-scm), so there is nothing to bump in the source tree.
+on:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the unit tests
+        run: |
+          pip install -r requirements-dev.txt
+          pytest -q -m "not live"
+
+      - name: Build the wheel and sdist
+        run: |
+          pip install build
+          python -m build --outdir dist .
+
+      - name: Check the built version matches the tag
+        run: |
+          expected="${GITHUB_REF_NAME#v}"
+          built="$(ls dist/*.whl | sed -E 's|.*/[^-]+-([^-]+)-.*|\1|')"
+          echo "tag=$expected built=$built"
+          [ "$expected" = "$built" ]
+
+      - name: Generate the CycloneDX SBOM
+        run: |
+          # Describe what a user gets: the wheel plus its resolved dependencies.
+          python -m venv sbom-env
+          sbom-env/bin/pip install dist/*.whl
+          pip install cyclonedx-bom==9.0.2
+          cyclonedx-py environment sbom-env \
+            --of JSON --sv 1.6 --mc-type library \
+            -o "dist/iar-cspy-${GITHUB_REF_NAME#v}.cdx.json"
+          # Exact resolved dependencies (including the iar-cspy commit), to
+          # reproduce this release later: pip install -c <this file> <wheel>
+          sbom-env/bin/pip freeze --exclude iar-cspy > "dist/iar-cspy-${GITHUB_REF_NAME#v}-requirements.lock.txt"
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

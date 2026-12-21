@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "iar-cspy"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Experimental Python utility package for the IAR C-SPY debugger and IDE services, over their Thrift interfaces"
 readme = "README.md"
 license = "MIT"
@@ -31,3 +31,10 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 iar_cspy = ["idl/*.thrift", "py.typed"]
+
+# The version comes from the latest `v*` git tag (v0.2.0 -> 0.2.0; 14 commits later
+# 0.2.1.dev14+g<hash>), so every commit installs as a distinct version and
+# `pip install --upgrade` from git picks up new commits.
+[tool.setuptools_scm]
+tag_regex = "^v(?P<version>[0-9].*)$"
+fallback_version = "0.0.0+unknown"  # source tree without git metadata
