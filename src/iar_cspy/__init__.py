@@ -24,6 +24,9 @@ the :class:`Client`: ``debugger``, ``breakpoints``, ``crun_rules``,
 ``client.raw("debugger")`` reaches any RPC the typed layer does not wrap.
 """
 
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _version
+
 from ._thrift import to_plain
 from .backend import Backend
 from .breakpoints import Breakpoints, SourceLocation
@@ -97,7 +100,10 @@ from .types import (
     WaitResult,
 )
 
-__version__ = "0.1.0"
+try:
+    __version__ = _version("iar-cspy")
+except PackageNotFoundError:  # running from a source tree that is not installed
+    __version__ = "0.0.0+unknown"
 
 __all__ = [
     "AccessType",
