@@ -42,7 +42,6 @@ jobs:
           sbom-env/bin/pip install dist/*.whl
           pip install cyclonedx-bom
           cyclonedx-py environment sbom-env \
-            --pyproject pyproject.toml \
             --of JSON --sv 1.6 --mc-type library \
             -o "dist/iar-cspy-${GITHUB_REF_NAME#v}.cdx.json"
 
